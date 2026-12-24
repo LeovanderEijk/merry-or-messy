@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#062f30">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Merry or Messy</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;color:#fff4d9;background:radial-gradient(circle at center,#175947,#06262c);text-align:center;font:600 18px/1.5 system-ui}section{max-width:28em;margin:24px;padding:32px;border:1px solid #fff3;border-radius:24px;background:#072e2c}h1{font-size:clamp(34px,6vw,57px);letter-spacing:-.06em;line-height:1;margin:15px 0;color:#ffda80}span{color:#ff8578}p{margin-bottom:0}button{background:#ffda80;color:#14231c;font:inherit;border:0;border-radius:15px;padding:12px 24px;margin-top:1em;cursor:pointer}</style></head>
+<body><section><div aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div><h1>Merry <span>or</span> Messy</h1><p role="status">Open the complete invitation link to play.<br>Open de volledige uitnodigingslink om te spelen.</p><button hidden>Retry · Opnieuw</button></section>
+<script>
+(async function(){
+const status=document.querySelector('p'),retry=document.querySelector('button')
+addEventListener('hashchange',()=>location.reload())
+retry.onclick=()=>location.reload()
+if(!/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))return
+if(!window.crypto?.subtle){status.textContent='Open this link in Chrome, Safari or Samsung Internet.';return}
+status.textContent='Opening game…'
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+try {
+ const key=await crypto.subtle.importKey('raw',bytes(location.hash.slice(1)),'AES-GCM',false,['decrypt'])
+ const response=await fetch('./game.enc',{cache:'no-store',referrerPolicy:'no-referrer'})
+ if(!response.ok)throw Error('unavailable')
+ const payload=bytes((await response.text()).trim())
+ const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},key,payload.slice(12))
+ const content=new TextDecoder().decode(decoded)
+ document.open();document.write(content);document.close()
+} catch(error){
+ status.textContent=error.name==='OperationError'?'This invitation is invalid. Ask for the latest link.':'The game could not load. Check your connection and try again.'
+ retry.hidden=false
+}
+})()
+</script></body></html>
